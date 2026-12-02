@@ -12,7 +12,6 @@ import os
 import shlex
 import shutil
 import subprocess
-import tempfile
 import time
 
 from . import agents, core, herdr, notes, store, text
@@ -197,48 +196,29 @@ class NotePopup:
             x += cols(label) + 2
 
     def edit(self, scr):
-        """The user's editor on a copy of the note (hidden, in the notes
-        folder), saved back in one write that names the version it started
-        from: a note a Claude wrote meanwhile (`u`) is kept, the edit below it."""
+        """The user's editor on the note itself. A window editor (VS Code
+        through Omarchy's omarchy-launch-editor, `code` without --wait)
+        returns at once and saves later, so it must get the real file: the
+        popup shows what it saves within a second (it reloads on change). An
+        editor open while a Claude writes the note is left to notice that
+        itself (VS Code, vim and nvim warn or reload)."""
         argv = editor_argv()
         if not argv:
             self.message = "No editor found (set EDITOR)."
             return
-        before = notes.read(self.session, self.wid)
-        fd, copy = tempfile.mkstemp(prefix=".edit-", suffix=".md", dir=os.path.dirname(self.path))
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        curses.endwin()
         try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                f.write(before)
-            curses.endwin()
-            try:
-                subprocess.call(argv + [copy])
-            except OSError as e:
-                self.message = f"{argv[0]}: {e}"
-                return
-            finally:
-                scr.refresh()
-            with open(copy, encoding="utf-8", errors="replace") as f:
-                edited = f.read(notes.LIMIT)
+            subprocess.call(argv + [self.path])
+        except OSError as e:
+            self.message = f"{argv[0]}: {e}"
         finally:
-            try:
-                os.unlink(copy)
-            except OSError:
-                pass
-        self.message = ""
-        if edited != before:
-            self.save_edit(before, edited)
+            scr.refresh()
+        if os.path.exists(self.path) and not notes.read(self.session, self.wid).strip():
+            notes.write(self.session, self.wid, "", clear=True)  # an emptied note is no note
         self.load()
+        self.message = ""
 
-    def save_edit(self, before, edited):
-        try:  # an emptied note is no note
-            notes.write(self.session, self.wid, edited, expect=notes.version(before), clear=True)
-        except notes.Conflict:
-            now = notes.read(self.session, self.wid)
-            if edited.strip():
-                notes.write(self.session, self.wid, now.rstrip("\n") + "\n\n---\n\n" + edited, clear=True)
-                self.message = "The note changed while you edited it (a Claude wrote it?): your edit is below it."
-            else:
-                self.message = "The note changed while you edited it, so it wasn't cleared."
     def ask_claude(self):
         try:
             ready, why = candidates(self.session, self.wid)

@@ -4,6 +4,7 @@ import io
 import json
 import os
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -278,18 +279,26 @@ class EditTests(StateDir):
         popup.on_key(scr, "e")
         self.assertFalse(os.path.exists(notes.note_path("default", "w1")))
 
-    def test_the_editor_gets_a_copy_and_a_write_meanwhile_is_kept(self):  # review 10 R201
+    def test_a_window_editor_that_returns_at_once_saves_into_the_note(self):
+        # 1.2.1: VS Code through omarchy-launch-editor (or `code` without
+        # --wait) returns at once and saves later. 1.2.0 gave it a temporary
+        # copy, deleted on return: an empty file, and a save that went nowhere.
         notes.write("default", "w1", "old")
         real = notes.note_path("default", "w1")
         seen = os.path.join(self.dir.name, "seen")
-        self.editor(f"echo \"$1\" > {seen}\nprintf 'mine\\n' > \"$1\"\n"
-                    f"printf 'claude wrote this\\n' > {real}\n")  # a Claude saves while the editor is open
+        self.editor(f"echo \"$1\" > {seen}\n(sleep 0.5; printf 'saved later\\n' > \"$1\") &\n")
         popup = noteui.NotePopup("default", "w1")
         popup.on_key(mock.Mock(), "e")
         with open(seen) as f:
-            self.assertNotEqual(f.read().strip(), real)
-        self.assertEqual(notes.read("default", "w1"), "claude wrote this\n\n---\n\nmine\n")
-        self.assertIn("changed while you edited", popup.message)
+            self.assertEqual(f.read().strip(), real)  # the note itself, never a copy
+        deadline = time.monotonic() + 5
+        while notes.read("default", "w1") != "saved later\n" and time.monotonic() < deadline:
+            __import__("select").select([], [], [], 0.05)
+        self.assertEqual(notes.read("default", "w1"), "saved later\n")
+        st = os.stat(real)  # the open popup shows it at its next reload
+        os.utime(real, ns=(st.st_mtime_ns + 10 ** 9, st.st_mtime_ns + 10 ** 9))
+        self.assertTrue(popup.load())
+        self.assertEqual(popup.note, "saved later\n")
         self.assertEqual([n for n in os.listdir(os.path.dirname(real)) if n.startswith(".edit-")], [])
 
     def test_editor_fallbacks(self):

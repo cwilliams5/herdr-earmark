@@ -9712,10 +9712,10 @@ file: earmark/noteui.py
 ### L3 an emptied note kept
 file: earmark/noteui.py
 ```old
-            notes.write(self.session, self.wid, edited, expect=notes.version(before), clear=True)
+            notes.write(self.session, self.wid, "", clear=True)  # an emptied note is no note
 ```
 ```new
-            notes.write(self.session, self.wid, edited if edited.strip() else before, expect=notes.version(before), clear=True)
+            pass
 ```
 
 ### L6 no note mark
@@ -10678,24 +10678,6 @@ file: earmark/launcher.py
             "exit 0\n")
 ```
 
-### R201 the editor on the note itself
-file: earmark/noteui.py
-```old
-                subprocess.call(argv + [copy])
-```
-```new
-                subprocess.call(argv + [self.path])
-```
-
-### R201 an edit over a note written meanwhile
-file: earmark/noteui.py
-```old
-            notes.write(self.session, self.wid, edited, expect=notes.version(before), clear=True)
-```
-```new
-            notes.write(self.session, self.wid, edited, clear=True)
-```
-
 ### R202 the counts before the suspend side
 file: earmark/core.py
 ```old
@@ -10897,4 +10879,15 @@ file: earmark/core.py
 ```
 ```new
             pass
+```
+
+<!-- 1.2.1: the editor gets the real note again (a window editor returns at once). -->
+
+### 1.2.1 the editor on a copy of the note
+file: earmark/noteui.py
+```old
+            subprocess.call(argv + [self.path])
+```
+```new
+            subprocess.call(argv + [self.path + ".copy"])
 ```

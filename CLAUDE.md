@@ -356,8 +356,8 @@ docs/PLAN.md        what's left, and the limits reviews found and we accepted
   and end of its last 3 replies and its tools' names (agents.recent_exchange:
   never tool output, nor the user records Claude writes for task results and
   `!` shell output), and the transcript path only with `[notes]
-  read_transcripts`. The popup's editor works on a copy, saved back against
-  the version it started from.
+  read_transcripts`. The popup's editor gets the note file itself (a window
+  editor returns at once and saves later; the popup reloads on change).
 
 ## Platform facts this depends on (re-check after updates)
 

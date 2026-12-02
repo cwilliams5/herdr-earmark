@@ -20,6 +20,20 @@ pointed into Herdr's install folder and worked).
 - [x] Cody: upload `media/social-preview.png` (repo Settings > Social
       preview; GitHub has no API for it). Done 2026-11-28.
 
+## 1.2.1 (2026-12-02): `e` with a window editor
+
+Cody: `e` opened an empty `.edit-*.md` in VS Code. 1.2.0's R201 (review 10)
+gave the editor a temporary copy and deleted it when the editor command
+returned, but a window editor (VS Code through omarchy-launch-editor, `code`
+without --wait) returns at once: the copy was gone before it was read, and
+a save went nowhere. Back to the note file itself; R201's case (a Claude
+writing while the editor is open) is now an accepted limit below.
+
+- [x] The fix, a regression test that fails on 1.2.0 (a stand-in editor that
+      returns at once and saves later), a mutation; every noteui mutation
+      caught; 858 unit tests.
+- [ ] Release 1.2.1 (version bumped; privacy scan; push; gh release).
+
 ## Later (not scheduled)
 
 - [ ] Switch the maintainer's Herdr from the linked clone to the installed
@@ -74,3 +88,6 @@ point here; most are also in the README's Known limits.
   running Earmark's `note` commands (README).
 - On Python 3.9/3.10 (no tomllib) a config.toml that doesn't parse can still
   hide a broken block from `config check`.
+- A Claude writing the note while the popup's editor has it open: the editor
+  is the one to notice (VS Code, vim and nvim warn or reload). Editing a copy
+  instead (1.2.0) broke editors that return at once.
