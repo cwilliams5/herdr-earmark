@@ -17,7 +17,9 @@ process, after eight strict-review rounds); **1.2.0 released 2026-11-27**
 (v1.2.0 = 91cc7a4, its history squashed into that one commit like 1.1):
 one-call snapshot, workspace notes and the /herdr-note skill, coloured agent
 lines and workspace counts in Herdr's sidebar, the launcher in the config
-dir, after strict reviews 9 and 10. Live on the maintainer's Herdr from this
+dir, after strict reviews 9 and 10; **1.2.1 released 2026-12-02** (v1.2.1 =
+d2d318c: the note popup's `e` hands the editor the note itself again; 1.2.0's
+temporary copy broke window editors). Live on the maintainer's Herdr from this
 clone (linked). Tests: 857 unit tests (Python 3.14 and 3.9); `tests/mutate.py`
 plants the 1,142 one-line regressions in `tests/mutations.md` (our own, plus
 the independent sets of the round 2-10 reviewers; all caught 2026-11-27),

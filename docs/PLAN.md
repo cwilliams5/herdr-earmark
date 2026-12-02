@@ -32,7 +32,8 @@ writing while the editor is open) is now an accepted limit below.
 - [x] The fix, a regression test that fails on 1.2.0 (a stand-in editor that
       returns at once and saves later), a mutation; every noteui mutation
       caught; 858 unit tests.
-- [ ] Release 1.2.1 (version bumped; privacy scan; push; gh release).
+- [x] Release 1.2.1 (version bumped; privacy scan; push; gh release):
+      v1.2.1 = d2d318c, 2026-12-02.
 
 ## Later (not scheduled)
 
